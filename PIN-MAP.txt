@@ -1,0 +1,22 @@
+PIN MAP AWAL SOLARNET ACCESS
+ESP32 DevKit (contoh):
+- GPIO34 <- pembagi tegangan LDR kiri
+- GPIO35 <- pembagi tegangan LDR kanan
+- GPIO25 -> IN1 relay
+- GPIO26 -> IN2 relay
+- GPIO32 <- limit switch kiri (switch ke GND, INPUT_PULLUP)
+- GPIO33 <- limit switch kanan (switch ke GND, INPUT_PULLUP)
+- GPIO21 <-> SDA INA219 #1 dan INA219 #2
+- GPIO22 <-> SCL INA219 #1 dan INA219 #2
+- 3V3 -> sisi catu rangkaian pembagi LDR sesuai desain
+- GND -> ground referensi rangkaian sensor
+
+INA219:
+- Modul #1 alamat diasumsikan 0x40
+- Modul #2 alamat diasumsikan 0x41 (ubah jumper address)
+Kedua modul berbagi bus I2C, tetapi tidak boleh memiliki alamat sama.
+
+PERHATIAN:
+Ini bukan gambar wiring final. Cek datasheet board, modul relay, INA219,
+dan motor. Jangan hubungkan motor ke GPIO ESP32. Pastikan pembalik polaritas
+motor menggunakan kontak relay SPDT yang benar dan tidak menyebabkan short.

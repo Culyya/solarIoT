@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b3f">
+  <title>SolarNet Access | Monitoring</title>
+  <style>
+    :root{--navy:#102b3f;--navy2:#1b4056;--green:#218653;--green2:#e8f5ed;--bg:#f3f6f5;--ink:#172b36;--muted:#73818a;--line:#e6ece9;--white:#fff;--amber:#d49a27;--red:#c84e4e}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    .app{max-width:520px;margin:auto;min-height:100vh;background:var(--bg);padding-bottom:30px}
+    .top{background:var(--navy);color:white;padding:22px 18px 20px;border-radius:0 0 25px 25px}
+    .brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:#d9f2e3;color:#176d43;display:grid;place-items:center;font-size:23px}
+    .brand h1{font-size:17px;margin:0;font-weight:750;letter-spacing:.1px}.brand p{margin:3px 0 0;color:#b7cbd5;font-size:11px}
+    .pill{margin-left:auto;border:1px solid #3d6b61;background:#204c48;color:#bdf0d0;border-radius:30px;padding:6px 10px;font-size:10px;font-weight:700;white-space:nowrap}
+    .hero{margin-top:22px;padding:16px;border-radius:17px;background:linear-gradient(135deg,#1d465b,#17384d);border:1px solid #31566a}
+    .eyebrow{font-size:11px;color:#bfd0d8}.hero-value{font-size:34px;font-weight:800;letter-spacing:-1.2px;margin:4px 0}.hero-value small{font-size:14px;font-weight:600;color:#c9d9df}
+    .hero-foot{font-size:10px;color:#a9c1cc}
+    main{padding:17px 15px}.section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 11px}.section-head h2{font-size:14px;margin:0;font-weight:750}.section-head span{font-size:10px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .card{background:var(--white);border:1px solid var(--line);border-radius:15px;padding:13px;min-width:0;box-shadow:0 3px 12px #173c4b08}
+    .metric-label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px}.metric-icon{width:25px;height:25px;border-radius:8px;background:var(--green2);display:grid;place-items:center;color:var(--green);font-size:13px}
+    .metric-value{font-size:22px;font-weight:780;margin:9px 0 1px;letter-spacing:-.5px;overflow-wrap:anywhere}.metric-unit{font-size:10px;color:var(--muted)}
+    .wide{grid-column:1/-1}.chart-card{padding:14px 12px}.chart-legend{display:flex;gap:13px;font-size:10px;color:var(--muted);margin:3px 0 10px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+    canvas{width:100%;height:150px;display:block}
+    .point-title{font-size:12px;font-weight:750;margin:0 0 12px}.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.mini{background:#f6f8f7;border-radius:10px;padding:9px 7px}.mini label{display:block;color:var(--muted);font-size:9px}.mini strong{display:block;margin-top:5px;font-size:14px}
+    .status-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:11px}.status-row:last-child{border:0}.status{font-size:10px;font-weight:750;padding:5px 8px;border-radius:20px;background:#edf1ef;color:#68767d}.status.ok{background:#e5f5eb;color:#197445}.status.warn{background:#fff3dc;color:#9a6a12}.status.bad{background:#fdeaea;color:#ae3838}
+    .bar{height:7px;background:#edf1ef;border-radius:10px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--green);width:0%}
+    .footer{text-align:center;color:#98a4a8;font-size:10px;padding:20px 10px}.empty{color:var(--muted);font-size:11px;padding:20px;text-align:center;background:#f7f9f8;border-radius:12px}
+    @media(min-width:520px){body{padding:18px 0}.app{border-radius:25px;overflow:hidden;box-shadow:0 10px 40px #16374718}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">☀</div>
+      <div><h1>SolarNet Access</h1><p>IoT Energy Monitoring System</p></div>
+      <div class="pill" id="connection">MENUNGGU DATA</div>
+    </div>
+    <div class="hero">
+      <div class="eyebrow">Daya titik ukur 1</div>
+      <div class="hero-value"><span id="heroPower">--</span> <small>Watt</small></div>
+      <div class="hero-foot">Pembaruan terakhir: <span id="lastUpdate">Belum ada data</span></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="section-head"><h2>Monitoring kelistrikan</h2><span>INA219 #1</span></div>
+    <div class="grid">
+      <div class="card"><div class="metric-label"><span class="metric-icon">ϟ</span>Tegangan</div><div class="metric-value" id="v1">--</div><div class="metric-unit">Volt (V)</div></div>
+      <div class="card"><div class="metric-label"><span class="metric-icon">↯</span>Arus</div><div class="metric-value" id="i1">--</div><div class="metric-unit">Ampere (A)</div></div>
+      <div class="card"><div class="metric-label"><span class="metric-icon">◉</span>Daya</div><div class="metric-value" id="p1">--</div><div class="metric-unit">Watt (W)</div></div>
+      <div class="card"><div class="metric-label"><span class="metric-icon">▣</span>Energi</div><div class="metric-value" id="e1">--</div><div class="metric-unit">Watt-hour (Wh)</div></div>
+    </div>
+
+    <div class="section-head"><h2>Titik ukur 2</h2><span>INA219 #2</span></div>
+    <div class="card">
+      <div class="point-title">Monitoring kelistrikan INA219 kedua</div>
+      <div class="mini-grid">
+        <div class="mini"><label>Tegangan</label><strong id="v2">-- V</strong></div>
+        <div class="mini"><label>Arus</label><strong id="i2">-- A</strong></div>
+        <div class="mini"><label>Daya</label><strong id="p2">-- W</strong></div>
+      </div>
+      <div class="status-row" style="margin-top:8px"><span>Energi titik ukur 2</span><strong id="e2">-- Wh</strong></div>
+    </div>
+
+    <div class="section-head"><h2>Grafik daya</h2><span>Data terbaru</span></div>
+    <div class="card chart-card">
+      <div class="chart-legend"><span><i class="dot" style="background:#218653"></i>Titik ukur 1</span><span><i class="dot" style="background:#e1a735"></i>Titik ukur 2</span></div>
+      <canvas id="powerChart" width="460" height="180"></canvas>
+      <div class="empty" id="chartEmpty">Grafik akan muncul setelah ESP32 mengirim data.</div>
+    </div>
+
+    <div class="section-head"><h2>Solar tracker</h2><span>Dual LDR</span></div>
+    <div class="card">
+      <div class="status-row"><span>Pembacaan LDR kiri</span><strong id="ldrL">--</strong></div>
+      <div class="status-row"><span>Pembacaan LDR kanan</span><strong id="ldrR">--</strong></div>
+      <div class="status-row"><span>Selisih pembacaan</span><strong id="ldrDiff">--</strong></div>
+      <div class="status-row"><span>Arah motor</span><strong class="status" id="direction">--</strong></div>
+      <div class="status-row"><span>Limit switch kiri</span><strong class="status" id="limitL">--</strong></div>
+      <div class="status-row"><span>Limit switch kanan</span><strong class="status" id="limitR">--</strong></div>
+    </div>
+
+    <div class="section-head"><h2>Koneksi perangkat</h2><span>Status IoT</span></div>
+    <div class="card">
+      <div class="status-row"><span>ESP32</span><strong class="status" id="deviceStatus">Menunggu</strong></div>
+      <div class="status-row"><span>INA219 #1</span><strong class="status" id="ina1Status">--</strong></div>
+      <div class="status-row"><span>INA219 #2</span><strong class="status" id="ina2Status">--</strong></div>
+      <div class="status-row"><span>Wi-Fi RSSI</span><strong id="rssi">-- dBm</strong></div>
+      <div class="status-row"><span>Pengiriman terakhir</span><strong class="status" id="sendStatus">Menunggu</strong></div>
+    </div>
+  </main>
+  <div class="footer">SolarNet Access · Prototype Monitoring Dashboard</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (v, n=2) => Number.isFinite(Number(v)) ? Number(v).toFixed(n) : "--";
+const chart = $("powerChart");
+const ctx = chart.getContext("2d");
+let samples = [];
+
+function setStatus(id, text, kind="") {
+  const el = $(id); el.textContent = text; el.className = "status " + kind;
+}
+function drawChart() {
+  const w = chart.width, h = chart.height, pad = 26;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle = "#e7eeea"; ctx.lineWidth = 1;
+  for(let n=0;n<4;n++){let y=pad+n*(h-2*pad)/3;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke();}
+  if(samples.length < 2) return;
+  const max = Math.max(1,...samples.flatMap(s=>[s.a,s.b].filter(Number.isFinite)))*1.15;
+  const plot = (key,color) => {
+    ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();
+    samples.forEach((s,i)=>{const x=pad+i*(w-2*pad)/(samples.length-1);const y=h-pad-(s[key]/max)*(h-2*pad);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    ctx.stroke();
+  };
+  plot("a","#218653");plot("b","#e1a735");
+}
+function update(data) {
+  const a=data.point1||{}, b=data.point2||{}, t=data.tracker||{};
+  $("heroPower").textContent=fmt(a.power_w,2);
+  $("v1").textContent=fmt(a.voltage_v,2);$("i1").textContent=fmt(a.current_a,3);
+  $("p1").textContent=fmt(a.power_w,2);$("e1").textContent=fmt(a.energy_wh,3);
+  $("v2").textContent=fmt(b.voltage_v,2)+" V";$("i2").textContent=fmt(b.current_a,3)+" A";
+  $("p2").textContent=fmt(b.power_w,2)+" W";$("e2").textContent=fmt(b.energy_wh,3)+" Wh";
+  $("ldrL").textContent=t.ldr_left??"--";$("ldrR").textContent=t.ldr_right??"--";
+  $("ldrDiff").textContent=t.ldr_difference??"--";
+  setStatus("direction",t.direction||"UNKNOWN",t.direction==="STOP"?"ok":"warn");
+  setStatus("limitL",t.limit_left?"AKTIF":"NORMAL",t.limit_left?"warn":"ok");
+  setStatus("limitR",t.limit_right?"AKTIF":"NORMAL",t.limit_right?"warn":"ok");
+  setStatus("deviceStatus","ONLINE","ok");
+  setStatus("ina1Status",a.sensor_ok?"TERDETEKSI":"TIDAK TERDETEKSI",a.sensor_ok?"ok":"bad");
+  setStatus("ina2Status",b.sensor_ok?"TERDETEKSI":"TIDAK TERDETEKSI",b.sensor_ok?"ok":"bad");
+  $("rssi").textContent=(data.wifi_rssi_dbm??"--")+" dBm";
+  setStatus("sendStatus","DITERIMA","ok");
+  $("connection").textContent="ONLINE";$("connection").style.color="#bdf0d0";
+  const d=data.received_at?new Date(data.received_at):new Date();
+  $("lastUpdate").textContent=d.toLocaleString("id-ID");
+  samples.push({a:Number(a.power_w)||0,b:Number(b.power_w)||0});
+  if(samples.length>30)samples.shift();
+  $("chartEmpty").style.display=samples.length>1?"none":"block";
+  drawChart();
+}
+async function poll() {
+  try {
+    const res=await fetch("/api/latest",{cache:"no-store"});
+    if(!res.ok) throw new Error("Belum ada telemetry");
+    update(await res.json());
+  } catch(e) {
+    $("connection").textContent="OFFLINE";
+    $("connection").style.color="#ffd0a1";
+    setStatus("deviceStatus","MENUNGGU DATA","warn");
+    setStatus("sendStatus","BELUM ADA DATA","warn");
+  }
+}
+poll();setInterval(poll,2000);
+</script>
+</body>
+</html>

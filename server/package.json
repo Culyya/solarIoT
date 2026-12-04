@@ -1,0 +1,14 @@
+{
+  "name": "solarnet-access-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Starter Node.js API and mobile dashboard for SolarNet Access",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
