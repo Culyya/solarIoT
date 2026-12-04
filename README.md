@@ -1,6 +1,6 @@
 # SolarNet Access - IoT Starter
 
-Starter project ini mengikuti komponen dan ruang lingkup BAB II/BAB III:
+Starter project ini mengikuti komponen dan ruang lingkup:
 - ESP32
 - 2x INA219
 - 2x LDR dengan voltage divider
